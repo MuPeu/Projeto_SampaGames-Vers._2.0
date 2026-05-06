@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ImunoBrasil — Defenda o Corpo, Proteja a Sociedade</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap');
+
+:root {
+  --blue: #1a8fe3;
+  --blue-light: #4db8ff;
+  --green: #2ecc71;
+  --white: #f0f8ff;
+  --gold: #f5c518;
+  --purple: #8e44ad;
+  --red: #e74c3c;
+  --dark: #0a0e1a;
+  --dark2: #111827;
+  --dark3: #1f2d3d;
+  --acid: #39ff14;
+  --bg: #060c1a;
+  --panel: rgba(15,25,50,0.95);
+  --border: rgba(77,184,255,0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'Nunito', sans-serif;
+  color: var(--white);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ===== SCREENS ===== */
+.screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100; }
+.screen.active { display: flex; }
+
+/* ===== MENU ===== */
+#menuScreen {
+  background: radial-gradient(ellipse at 30% 40%, #0a1f4a 0%, #060c1a 60%);
+  overflow: hidden;
+}
+
+.menu-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: float-particle linear infinite;
+  opacity: 0.6;
+}
+@keyframes float-particle {
+  0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+.menu-content { position: relative; z-index: 2; text-align: center; padding: 20px; }
+.game-logo {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(3rem, 8vw, 6rem);
+  background: linear-gradient(135deg, #4db8ff, #2ecc71, #f5c518);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 30px rgba(77,184,255,0.5));
+  line-height: 1;
+  animation: logo-pulse 3s ease-in-out infinite;
+}
+@keyframes logo-pulse {
+  0%, 100% { filter: drop-shadow(0 0 20px rgba(77,184,255,0.4)); }
+  50% { filter: drop-shadow(0 0 50px rgba(77,184,255,0.8)); }
+}
+
+.logo-sub {
+  font-size: clamp(0.9rem, 2vw, 1.3rem);
+  color: rgba(255,255,255,0.7);
+  margin-top: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.menu-hero {
+  font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+  font-weight: 900;
+  color: var(--gold);
+  margin: 24px 0 8px;
+  text-shadow: 0 0 20px rgba(245,197,24,0.5);
+}
+.menu-tagline { font-size: clamp(0.8rem, 1.5vw, 1rem); color: rgba(255,255,255,0.5); margin-bottom: 40px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 36px;
+  border: none; border-radius: 50px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  color: white;
+  box-shadow: 0 8px 30px rgba(26,143,227,0.5);
+  margin: 8px;
+}
+.btn-primary:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 12px 40px rgba(26,143,227,0.7); }
+.btn-secondary {
+  background: transparent;
+  color: var(--blue-light);
+  border: 2px solid var(--blue-light);
+  margin: 8px;
+}
+.btn-secondary:hover { background: rgba(77,184,255,0.1); transform: translateY(-2px); }
+
+.cells-preview {
+  display: flex; gap: 20px; justify-content: center;
+  margin: 30px 0;
+}
+.cell-preview-item { text-align: center; }
+.cell-emoji { font-size: 2.5rem; animation: bounce-cell 2s ease-in-out infinite; }
+.cell-emoji:nth-child(1) { animation-delay: 0s; }
+@keyframes bounce-cell { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.cell-name { font-size: 0.65rem; color: rgba(255,255,255,0.5); margin-top: 4px; font-weight: 700; }
+
+/* ===== PHASE SELECT ===== */
+#phaseScreen {
+  background: radial-gradient(ellipse at center, #0d1f3c 0%, #060c1a 70%);
+}
+.phase-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  max-width: 700px; width: 90%; margin: 24px 0;
+}
+.phase-card {
+  background: var(--panel);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.phase-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03));
+  pointer-events: none;
+}
+.phase-card:hover { border-color: var(--blue-light); transform: translateY(-4px); box-shadow: 0 10px 30px rgba(26,143,227,0.3); }
+.phase-card.locked { opacity: 0.4; cursor: not-allowed; }
+.phase-icon { font-size: 2.5rem; margin-bottom: 8px; }
+.phase-name { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--blue-light); }
+.phase-sub { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+.phase-difficulty { display: flex; gap: 3px; margin-top: 8px; }
+.diff-star { font-size: 0.9rem; }
+
+.phase-badge {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--gold); color: var(--dark);
+  font-size: 0.65rem; font-weight: 900;
+  padding: 3px 8px; border-radius: 20px;
+}
+
+/* ===== GAME ===== */
+#gameScreen { display: none; flex-direction: column; padding: 0; }
+#gameScreen.active { display: flex; }
+
+/* HUD */
+#hud {
+  background: var(--panel);
+  border-bottom: 2px solid var(--border);
+  padding: 8px 16px;
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap;
+  z-index: 10;
+}
+.hud-stat {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.05);
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-weight: 700; font-size: 0.85rem;
+}
+.hud-stat .icon { font-size: 1rem; }
+.hud-stat .val { color: var(--gold); font-family: 'Fredoka One', cursive; font-size: 1rem; }
+
+.hud-bar-wrap { flex: 1; min-width: 120px; }
+.hud-bar-label { font-size: 0.65rem; color: rgba(255,255,255,0.5); margin-bottom: 2px; font-weight: 700; }
+.hud-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+.hud-bar-fill { height: 100%; border-radius: 10px; transition: width 0.3s; }
+.bar-health .hud-bar-fill { background: linear-gradient(90deg, #e74c3c, #e67e22); }
+.bar-immunity .hud-bar-fill { background: linear-gradient(90deg, var(--blue), var(--green)); }
+.bar-prevention .hud-bar-fill { background: linear-gradient(90deg, var(--gold), #f39c12); }
+
+.wave-badge {
+  background: linear-gradient(135deg, var(--purple), #c0392b);
+  padding: 5px 14px; border-radius: 20px;
+  font-family: 'Fredoka One', cursive; font-size: 0.95rem;
+}
+
+#phase-title {
+  font-family: 'Fredoka One', cursive;
+  color: var(--blue-light); font-size: 1rem;
+}
+
+.btn-menu-sm {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white; border-radius: 20px;
+  padding: 5px 14px; font-size: 0.8rem; font-weight: 700;
+  cursor: pointer;
+}
+.btn-menu-sm:hover { background: rgba(255,255,255,0.2); }
+
+/* GAME LAYOUT */
+#gameLayout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Canvas */
+#gameCanvas {
+  display: block;
+  flex: 1;
+  cursor: crosshair;
+}
+
+/* SIDEBAR */
+#sidebar {
+  width: 200px;
+  background: var(--panel);
+  border-left: 2px solid var(--border);
+  overflow-y: auto;
+  padding: 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.sidebar-title {
+  font-family: 'Fredoka One', cursive;
+  color: var(--blue-light);
+  font-size: 0.9rem;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.tower-btn {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  position: relative;
+}
+.tower-btn:hover { border-color: var(--blue-light); background: rgba(77,184,255,0.1); }
+.tower-btn.selected { border-color: var(--gold); background: rgba(245,197,24,0.1); }
+.tower-btn.affordable { border-color: var(--green); }
+.tower-btn.unaffordable { opacity: 0.4; cursor: not-allowed; }
+
+.tower-btn-icon { font-size: 1.8rem; }
+.tower-btn-name { font-family: 'Fredoka One', cursive; font-size: 0.75rem; color: var(--blue-light); margin: 2px 0; }
+.tower-btn-cost { font-size: 0.7rem; color: var(--gold); font-weight: 700; }
+.tower-btn-desc { font-size: 0.6rem; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+.sidebar-sep { height: 1px; background: var(--border); }
+
+.campaign-btn {
+  background: rgba(245,197,24,0.08);
+  border: 2px solid rgba(245,197,24,0.3);
+  border-radius: 14px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.campaign-btn:hover { background: rgba(245,197,24,0.15); border-color: var(--gold); }
+.campaign-btn.used { opacity: 0.4; cursor: not-allowed; }
+.campaign-icon { font-size: 1.3rem; }
+.campaign-name { font-family: 'Fredoka One', cursive; font-size: 0.7rem; color: var(--gold); }
+.campaign-cost { font-size: 0.6rem; color: rgba(255,255,255,0.4); }
+
+.speed-btns { display: flex; gap: 6px; justify-content: center; }
+.speed-btn {
+  flex: 1; padding: 6px 4px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: white; font-size: 0.75rem; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.speed-btn:hover, .speed-btn.active { background: rgba(77,184,255,0.2); border-color: var(--blue-light); color: var(--blue-light); }
+
+.next-wave-btn {
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border: none; border-radius: 14px;
+  color: white; font-family: 'Fredoka One', cursive;
+  font-size: 0.85rem; padding: 10px;
+  cursor: pointer; width: 100%;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(46,204,113,0.3);
+}
+.next-wave-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(46,204,113,0.5); }
+.next-wave-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+/* MODALS */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none; align-items: center; justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(6px);
+}
+.modal-overlay.active { display: flex; }
+
+.modal-box {
+  background: linear-gradient(135deg, #0d1f3c, #1a2f50);
+  border: 2px solid var(--blue-light);
+  border-radius: 24px;
+  padding: 36px;
+  max-width: 480px; width: 90%;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 60px rgba(77,184,255,0.2);
+  animation: modal-in 0.3s ease;
+}
+@keyframes modal-in { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.modal-icon { font-size: 4rem; margin-bottom: 12px; }
+.modal-title { font-family: 'Fredoka One', cursive; font-size: 2rem; margin-bottom: 8px; }
+.modal-text { color: rgba(255,255,255,0.7); margin-bottom: 24px; line-height: 1.6; font-size: 0.95rem; }
+
+.edu-fact {
+  background: rgba(77,184,255,0.1);
+  border: 1px solid var(--blue-light);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 16px 0;
+  font-size: 0.9rem;
+  color: var(--blue-light);
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: rgba(15,25,50,0.95);
+  border: 2px solid var(--blue-light);
+  border-radius: 20px; padding: 10px 24px;
+  font-weight: 700; font-size: 0.9rem;
+  z-index: 300;
+  transition: all 0.3s;
+  opacity: 0;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(-8px); }
+
+/* Enemy health bars above canvas */
+.enemy-hp-bar { position: absolute; pointer-events: none; }
+
+/* Floating text */
+.float-text {
+  position: absolute;
+  font-family: 'Fredoka One', cursive;
+  font-size: 1rem;
+  pointer-events: none;
+  z-index: 50;
+  animation: float-up 1.2s ease-out forwards;
+}
+@keyframes float-up { 0%{opacity:1;transform:translateY(0)} 100%{opacity:0;transform:translateY(-50px)} }
+
+/* Particle burst */
+.burst { position: absolute; pointer-events: none; z-index: 40; border-radius: 50%; animation: burst-out 0.6s ease-out forwards; }
+@keyframes burst-out { 0%{transform:scale(0);opacity:0.9} 100%{transform:scale(3);opacity:0} }
+
+#infoPanel {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px; font-size: 0.65rem; color: rgba(255,255,255,0.5);
+  line-height: 1.5;
+}
+
+.immunity-meter {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px;
+}
+.immunity-title { font-family: 'Fredoka One', cursive; font-size: 0.75rem; color: var(--green); margin-bottom: 4px; }
+.immunity-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 6px; overflow: hidden; margin-bottom: 2px; }
+.immunity-bar-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.5s; }
+.immunity-val { font-size: 0.65rem; color: rgba(255,255,255,0.4); text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- MENU SCREEN -->
+<div id="menuScreen" class="screen active">
+  <div class="menu-particles" id="menuParticles"></div>
+  <div class="menu-content">
+    <div class="game-logo">ImunoBrasil</div>
+    <div class="logo-sub">Tower Defense Educativo</div>
+
+    <div class="cells-preview">
+      <div class="cell-preview-item"><div class="cell-emoji" style="animation-delay:0s">🛡️</div><div class="cell-name">Glóbulo</div></div>
+      <div class="cell-preview-item"><div class="cell-emoji" style="animation-delay:0.3s">💉</div><div class="cell-name">Vacina</div></div>
+      <div class="cell-preview-item"><div class="cell-emoji" style="animation-delay:0.6s">🔬</div><div class="cell-name">Lab</div></div>
+      <div class="cell-preview-item"><div class="cell-emoji" style="animation-delay:0.9s">🩹</div><div class="cell-name">Plaqueta</div></div>
+      <div class="cell-preview-item"><div class="cell-emoji" style="animation-delay:1.2s">⚗️</div><div class="cell-name">Anticorpo</div></div>
+    </div>
+
+    <div class="menu-hero">🧬 Defenda o Corpo. Proteja a Sociedade.</div>
+    <div class="menu-tagline">Conhecimento também é imunidade.</div>
+
+    <div>
+      <button class="btn btn-primary" onclick="showScreen('phaseScreen')">▶ Jogar Agora</button>
+      <button class="btn btn-secondary" onclick="showHowToPlay()">📖 Como Jogar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE SCREEN -->
+<div id="phaseScreen" class="screen">
+  <h2 style="font-family:'Fredoka One',cursive; font-size:1.8rem; color:var(--blue-light); margin-bottom:6px;">🗺️ Escolha a Batalha</h2>
+  <p style="color:rgba(255,255,255,0.5); margin-bottom:16px; font-size:0.9rem;">Cada fase ensina algo novo sobre saúde pública</p>
+
+  <div class="phase-grid">
+    <div class="phase-card" onclick="startPhase(0)">
+      <div class="phase-badge">FASE 1</div>
+      <div class="phase-icon">👃</div>
+      <div class="phase-name">Nariz & Garganta</div>
+      <div class="phase-sub">Primeira linha de defesa</div>
+      <div class="phase-difficulty">⭐☆☆☆ Iniciante</div>
+    </div>
+    <div class="phase-card" onclick="startPhase(1)">
+      <div class="phase-badge">FASE 2</div>
+      <div class="phase-icon">🫁</div>
+      <div class="phase-name">Pulmões</div>
+      <div class="phase-sub">Doenças respiratórias</div>
+      <div class="phase-difficulty">⭐⭐☆☆ Médio</div>
+    </div>
+    <div class="phase-card" onclick="startPhase(2)">
+      <div class="phase-badge">FASE 3</div>
+      <div class="phase-icon">🩸</div>
+      <div class="phase-name">Corrente Sanguínea</div>
+      <div class="phase-sub">Infecção sistêmica</div>
+      <div class="phase-difficulty">⭐⭐⭐☆ Difícil</div>
+    </div>
+    <div class="phase-card" onclick="startPhase(3)">
+      <div class="phase-badge">FASE 4</div>
+      <div class="phase-icon">🧠</div>
+      <div class="phase-name">Cérebro — Boss</div>
+      <div class="phase-sub">Crise máxima! Superpatógeno</div>
+      <div class="phase-difficulty">⭐⭐⭐⭐ Boss</div>
+    </div>
+  </div>
+
+  <button class="btn btn-secondary" onclick="showScreen('menuScreen')">← Voltar</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="gameScreen" class="screen">
+  <!-- HUD -->
+  <div id="hud">
+    <span id="phase-title">Nariz & Garganta</span>
+    <div class="wave-badge" id="waveDisplay">Onda 1/8</div>
+    <div class="hud-stat"><span class="icon">❤️</span><span class="val" id="hpVal">100</span></div>
+    <div class="hud-stat"><span class="icon">💊</span><span class="val" id="energyVal">150</span></div>
+    <div class="hud-stat"><span class="icon">💀</span><span class="val" id="killsVal">0</span></div>
+    <div class="hud-bar-wrap">
+      <div class="hud-bar-label">🛡️ Imunidade</div>
+      <div class="hud-bar bar-immunity"><div class="hud-bar-fill" id="immunityBar" style="width:30%"></div></div>
+    </div>
+    <div class="hud-bar-wrap">
+      <div class="hud-bar-label">🏥 Prevenção</div>
+      <div class="hud-bar bar-prevention"><div class="hud-bar-fill" id="preventionBar" style="width:0%"></div></div>
+    </div>
+    <button class="btn-menu-sm" onclick="pauseGame()">⏸</button>
+    <button class="btn-menu-sm" onclick="confirmMenu()">🏠</button>
+  </div>
+
+  <div id="gameLayout">
+    <canvas id="gameCanvas"></canvas>
+    <div id="sidebar">
+      <div class="sidebar-title">🧬 Torres</div>
+
+      <div class="tower-btn" id="tbtn-0" onclick="selectTower(0)">
+        <div class="tower-btn-icon">🛡️</div>
+        <div class="tower-btn-name">Glóbulo Branco</div>
+        <div class="tower-btn-cost">💊 60</div>
+        <div class="tower-btn-desc">Dano padrão, alcance médio</div>
+      </div>
+      <div class="tower-btn" id="tbtn-1" onclick="selectTower(1)">
+        <div class="tower-btn-icon">⚗️</div>
+        <div class="tower-btn-name">Anticorpo</div>
+        <div class="tower-btn-cost">💊 80</div>
+        <div class="tower-btn-desc">Ataque rápido, baixo dano</div>
+      </div>
+      <div class="tower-btn" id="tbtn-2" onclick="selectTower(2)">
+        <div class="tower-btn-icon">🩹</div>
+        <div class="tower-btn-name">Plaqueta</div>
+        <div class="tower-btn-cost">💊 50</div>
+        <div class="tower-btn-desc">Desacelera inimigos</div>
+      </div>
+      <div class="tower-btn" id="tbtn-3" onclick="selectTower(3)">
+        <div class="tower-btn-icon">💉</div>
+        <div class="tower-btn-name">Vacina</div>
+        <div class="tower-btn-cost">💊 120</div>
+        <div class="tower-btn-desc">Debuff em área, gera imunidade</div>
+      </div>
+      <div class="tower-btn" id="tbtn-4" onclick="selectTower(4)">
+        <div class="tower-btn-icon">🔬</div>
+        <div class="tower-btn-name">Laboratório</div>
+        <div class="tower-btn-cost">💊 200</div>
+        <div class="tower-btn-desc">Buffa torres próximas</div>
+      </div>
+      <div class="tower-btn" id="tbtn-5" onclick="selectTower(5)">
+        <div class="tower-btn-icon">🏥</div>
+        <div class="tower-btn-name">Hospital</div>
+        <div class="tower-btn-cost">💊 180</div>
+        <div class="tower-btn-desc">Regenera vida ao longo do tempo</div>
+      </div>
+
+      <div class="sidebar-sep"></div>
+      <div class="sidebar-title">📢 Campanhas</div>
+
+      <div class="campaign-btn" id="camp-0" onclick="activateCampaign(0)">
+        <div class="campaign-icon">💉</div>
+        <div class="campaign-name">Vacinação em Massa</div>
+        <div class="campaign-cost">💊 150 — +Imunidade</div>
+      </div>
+      <div class="campaign-btn" id="camp-1" onclick="activateCampaign(1)">
+        <div class="campaign-icon">🧼</div>
+        <div class="campaign-name">Campanha de Higiene</div>
+        <div class="campaign-cost">💊 100 — -Inimigos</div>
+      </div>
+      <div class="campaign-btn" id="camp-2" onclick="activateCampaign(2)">
+        <div class="campaign-icon">🚫</div>
+        <div class="campaign-name">Quarentena</div>
+        <div class="campaign-cost">💊 120 — Desacelera onda</div>
+      </div>
+      <div class="campaign-btn" id="camp-3" onclick="activateCampaign(3)">
+        <div class="campaign-icon">📚</div>
+        <div class="campaign-name">Educação Pública</div>
+        <div class="campaign-cost">💊 200 — +Resist. global</div>
+      </div>
+
+      <div class="sidebar-sep"></div>
+      <div class="sidebar-title">⚡ Velocidade</div>
+      <div class="speed-btns">
+        <button class="speed-btn active" onclick="setSpeed(1)">1x</button>
+        <button class="speed-btn" onclick="setSpeed(2)">2x</button>
+        <button class="speed-btn" onclick="setSpeed(3)">3x</button>
+      </div>
+
+      <div class="sidebar-sep"></div>
+      <button class="next-wave-btn" id="nextWaveBtn" onclick="startNextWave()">🚀 Próxima Onda</button>
+
+      <div class="sidebar-sep"></div>
+      <div class="immunity-meter">
+        <div class="immunity-title">🧬 Imunidade Coletiva</div>
+        <div class="immunity-bar"><div class="immunity-bar-fill" id="collectiveBar" style="width:0%"></div></div>
+        <div class="immunity-val" id="collectiveVal">0%</div>
+      </div>
+
+      <div id="infoPanel">Clique numa torre para selecionar, depois clique no mapa para colocar.</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="winModal">
+  <div class="modal-box">
+    <div class="modal-icon">🏆</div>
+    <div class="modal-title" style="color:var(--gold)">Vitória!</div>
+    <div class="modal-text" id="winText">Você defendeu o corpo com sucesso!</div>
+    <div class="edu-fact" id="winFact"></div>
+    <button class="btn btn-primary" onclick="nextPhase()">➡️ Próxima Fase</button>
+    <button class="btn btn-secondary" onclick="showScreen('phaseScreen')">🗺️ Fases</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="loseModal">
+  <div class="modal-box">
+    <div class="modal-icon">💔</div>
+    <div class="modal-title" style="color:var(--red)">Derrota!</div>
+    <div class="modal-text" id="loseText">Os patógenos venceram desta vez...</div>
+    <div class="edu-fact" id="loseFact"></div>
+    <button class="btn btn-primary" onclick="restartPhase()">🔄 Tentar Novamente</button>
+    <button class="btn btn-secondary" onclick="showScreen('phaseScreen')">🗺️ Fases</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="howModal">
+  <div class="modal-box">
+    <div class="modal-icon">📖</div>
+    <div class="modal-title" style="color:var(--blue-light)">Como Jogar</div>
+    <div class="modal-text" style="text-align:left">
+      🛡️ <b>Selecione</b> uma torre no painel direito<br>
+      🗺️ <b>Clique</b> nos blocos verdes do mapa para colocá-la<br>
+      💊 <b>Energia</b> é sua moeda — ganhe derrotando inimigos<br>
+      📢 <b>Campanhas</b> são poderes especiais de saúde pública<br>
+      🚀 <b>Inicie ondas</b> quando estiver pronto<br>
+      ❤️ <b>Não deixe</b> inimigos chegarem ao final!
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('howModal').classList.remove('active')">✅ Entendi!</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pauseModal">
+  <div class="modal-box">
+    <div class="modal-icon">⏸️</div>
+    <div class="modal-title" style="color:var(--blue-light)">Pausado</div>
+    <button class="btn btn-primary" onclick="resumeGame()">▶ Continuar</button>
+    <button class="btn btn-secondary" onclick="showScreen('phaseScreen')">🗺️ Fases</button>
+  </div>
+</div>
+
+<div id="toast">Toast</div>
+
+<script>
+// ===========================
+//  GAME ENGINE — ImunoBrasil
+// ===========================
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+// --- PHASE DATA ---
+const PHASES = [
+  {
+    name: "Nariz & Garganta", icon: "👃",
+    waves: 6, baseEnemies: 6, enemyTypes: ['cold','flu','dust'],
+    pathColor: '#c0392b', bgColor: '#1a0a0a', theme: 'nose',
+    eduFact: "💡 A higiene das mãos previne até 80% das infecções respiratórias!",
+    loseFact: "⚠️ Sem prevenção, vírus simples podem se espalhar rapidamente.",
+    pathStyle: 'zigzag'
+  },
+  {
+    name: "Pulmões", icon: "🫁",
+    waves: 7, baseEnemies: 8, enemyTypes: ['pneumo','rsvirus','pollution'],
+    pathColor: '#e74c3c', bgColor: '#0d0a1a', theme: 'lungs',
+    eduFact: "💡 Vacinas contra gripe e pneumonia salvam centenas de milhares de vidas por ano!",
+    loseFact: "⚠️ Doenças respiratórias são a principal causa de internação hospitalar no Brasil.",
+    pathStyle: 'spiral'
+  },
+  {
+    name: "Corrente Sanguínea", icon: "🩸",
+    waves: 8, baseEnemies: 10, enemyTypes: ['bacteria','toxin','parasite'],
+    pathColor: '#8e44ad', bgColor: '#0a0a1a', theme: 'blood',
+    eduFact: "💡 O sistema imunológico produz anticorpos específicos para cada patógeno!",
+    loseFact: "⚠️ Septicemia (infecção no sangue) pode ser fatal em horas sem tratamento.",
+    pathStyle: 'snake'
+  },
+  {
+    name: "Cérebro — Boss", icon: "🧠",
+    waves: 5, baseEnemies: 12, enemyTypes: ['supervirus','mutant','boss'],
+    pathColor: '#2c3e50', bgColor: '#050a05', theme: 'brain',
+    eduFact: "💡 A ciência e a vacinação erradicaram a varíola e controlaram a pólio. Juntos somos mais fortes!",
+    loseFact: "⚠️ Superpatógenos surgem quando deixamos a prevenção de lado. Conhecimento é imunidade!",
+    pathStyle: 'maze'
+  }
+];
+
+// --- TOWER DATA ---
+const TOWER_TYPES = [
+  { id:0, name:'Glóbulo Branco', icon:'🛡️', cost:60, damage:20, range:90, fireRate:1.2, color:'#1a8fe3', projColor:'#4db8ff', projSize:6, slow:0, aoe:0, immuneGain:0 },
+  { id:1, name:'Anticorpo',      icon:'⚗️', cost:80, damage:10, range:110, fireRate:2.5, color:'#2ecc71', projColor:'#55ff99', projSize:4, slow:0, aoe:0, immuneGain:0 },
+  { id:2, name:'Plaqueta',       icon:'🩹', cost:50, damage:8, range:80,  fireRate:1.0, color:'#f39c12', projColor:'#f5c518', projSize:5, slow:0.4, aoe:0, immuneGain:0 },
+  { id:3, name:'Vacina',         icon:'💉', cost:120, damage:15, range:100, fireRate:0.7, color:'#9b59b6', projColor:'#c39bd3', projSize:8, slow:0.2, aoe:40, immuneGain:5 },
+  { id:4, name:'Laboratório',    icon:'🔬', cost:200, damage:0,  range:80,  fireRate:0,   color:'#1abc9c', projColor:'#1abc9c', projSize:0, slow:0, aoe:0, immuneGain:0, support:true },
+  { id:5, name:'Hospital',       icon:'🏥', cost:180, damage:0,  range:0,   fireRate:0,   color:'#e74c3c', projColor:'#e74c3c', projSize:0, slow:0, aoe:0, immuneGain:0, healer:true }
+];
+
+// --- ENEMY DATA ---
+const ENEMY_TYPES = {
+  cold:      { name:'Resfriado',    icon:'🤧', hp:60,  speed:1.2, reward:12, color:'#aaaaff', size:18, dmg:10 },
+  flu:       { name:'Gripe',        icon:'🦠', hp:100, speed:1.0, reward:15, color:'#ff88aa', size:20, dmg:15 },
+  dust:      { name:'Poluição',     icon:'☁️', hp:40,  speed:1.5, reward:8,  color:'#888888', size:16, dmg:8  },
+  pneumo:    { name:'Pneumonia',    icon:'🫁', hp:180, speed:0.8, reward:20, color:'#cc44ff', size:24, dmg:20 },
+  rsvirus:   { name:'Vírus Resp.',  icon:'🧫', hp:120, speed:1.3, reward:18, color:'#ff4499', size:20, dmg:18 },
+  pollution: { name:'Poluição Ind.',icon:'🏭', hp:80,  speed:1.0, reward:12, color:'#666633', size:22, dmg:12 },
+  bacteria:  { name:'Bactéria',     icon:'🦠', hp:200, speed:0.9, reward:25, color:'#33aa33', size:22, dmg:25 },
+  toxin:     { name:'Toxina',       icon:'☣️', hp:150, speed:1.4, reward:22, color:'#aaff00', size:18, dmg:20 },
+  parasite:  { name:'Parasita',     icon:'🪱', hp:250, speed:0.7, reward:30, color:'#ffaa00', size:26, dmg:30 },
+  supervirus:{ name:'Supervírus',   icon:'💀', hp:400, speed:1.0, reward:50, color:'#ff0066', size:30, dmg:40 },
+  mutant:    { name:'Mutante',      icon:'👾', hp:300, speed:1.2, reward:40, color:'#ff6600', size:28, dmg:35 },
+  boss:      { name:'BOSS',         icon:'☠️', hp:1500,speed:0.5, reward:150,color:'#cc0000', size:40, dmg:50, isBoss:true }
+};
+
+// --- GAME STATE ---
+let G = {};
+let animId;
+let lastTime = 0;
+let gameSpeed = 1;
+let isPaused = false;
+let currentPhaseIdx = 0;
+let placingTower = -1;
+let mousePos = {x:0, y:0};
+
+// Path waypoints (generated per phase)
+let PATH = [];
+let CELL_SIZE = 48;
+let COLS, ROWS;
+let GRID = []; // 0=open 1=path 2=tower
+
+function initGame(phaseIdx) {
+  currentPhaseIdx = phaseIdx;
+  const phase = PHASES[phaseIdx];
+
+  // Canvas size
+  const sidebar = document.getElementById('sidebar');
+  const hud = document.getElementById('hud');
+  const layout = document.getElementById('gameLayout');
+  const availW = window.innerWidth - sidebar.offsetWidth;
+  const availH = window.innerHeight - hud.offsetHeight;
+  canvas.width = availW;
+  canvas.height = availH;
+
+  CELL_SIZE = 48;
+  COLS = Math.floor(canvas.width / CELL_SIZE);
+  ROWS = Math.floor(canvas.height / CELL_SIZE);
+
+  // Build path
+  PATH = buildPath(phaseIdx);
+  buildGrid();
+
+  G = {
+    hp: 100, maxHp: 100,
+    energy: 150,
+    kills: 0,
+    immunity: 30,
+    collectiveImmunity: 0,
+    prevention: 0,
+    wave: 0, maxWaves: phase.waves,
+    waveActive: false,
+    towers: [],
+    enemies: [],
+    projectiles: [],
+    particles: [],
+    floatTexts: [],
+    campaignUsed: [false, false, false, false],
+    massVaccineBonus: 1.0,
+    hygieneBonus: 0,
+    quarantineActive: false,
+    educationBonus: 0,
+    hospitalHealTimer: 0,
+    phase: phase
+  };
+
+  updateHUD();
+  updateTowerButtons();
+  document.getElementById('phase-title').textContent = phase.icon + ' ' + phase.name;
+  document.getElementById('waveDisplay').textContent = `Onda 0/${phase.waves}`;
+  document.getElementById('nextWaveBtn').disabled = false;
+
+  // Reset campaigns UI
+  for(let i=0;i<4;i++) {
+    const el = document.getElementById('camp-' + i);
+    el.classList.remove('used');
+  }
+
+  cancelAnimationFrame(animId);
+  lastTime = 0;
+  isPaused = false;
+  placingTower = -1;
+  gameSpeed = 1;
+  updateSpeedButtons(1);
+
+  gameLoop(0);
+}
+
+// --- PATH BUILDING ---
+function buildPath(phaseIdx) {
+  const paths = [
+    // Phase 0 — zigzag
+    () => {
+      let pts = [];
+      const margin = 1;
+      // Enter from left
+      pts.push({x:0, y:2});
+      pts.push({x:Math.floor(COLS*0.25), y:2});
+      pts.push({x:Math.floor(COLS*0.25), y:Math.floor(ROWS*0.6)});
+      pts.push({x:Math.floor(COLS*0.55), y:Math.floor(ROWS*0.6)});
+      pts.push({x:Math.floor(COLS*0.55), y:Math.floor(ROWS*0.2)});
+      pts.push({x:Math.floor(COLS*0.8), y:Math.floor(ROWS*0.2)});
+      pts.push({x:Math.floor(COLS*0.8), y:Math.floor(ROWS*0.75)});
+      pts.push({x:COLS-1, y:Math.floor(ROWS*0.75)});
+      return pts;
+    },
+    // Phase 1 — S-curve
+    () => {
+      let pts = [];
+      pts.push({x:0, y:Math.floor(ROWS*0.15)});
+      pts.push({x:Math.floor(COLS*0.35), y:Math.floor(ROWS*0.15)});
+      pts.push({x:Math.floor(COLS*0.35), y:Math.floor(ROWS*0.5)});
+      pts.push({x:Math.floor(COLS*0.65), y:Math.floor(ROWS*0.5)});
+      pts.push({x:Math.floor(COLS*0.65), y:Math.floor(ROWS*0.8)});
+      pts.push({x:COLS-1, y:Math.floor(ROWS*0.8)});
+      return pts;
+    },
+    // Phase 2 — snake
+    () => {
+      let pts = [];
+      const step = Math.floor(ROWS / 4);
+      pts.push({x:0, y:step});
+      pts.push({x:COLS-2, y:step});
+      pts.push({x:COLS-2, y:step*2});
+      pts.push({x:1, y:step*2});
+      pts.push({x:1, y:step*3});
+      pts.push({x:COLS-1, y:step*3});
+      return pts;
+    },
+    // Phase 3 — maze-like
+    () => {
+      let pts = [];
+      pts.push({x:0, y:1});
+      pts.push({x:Math.floor(COLS*0.3), y:1});
+      pts.push({x:Math.floor(COLS*0.3), y:Math.floor(ROWS*0.4)});
+      pts.push({x:Math.floor(COLS*0.1), y:Math.floor(ROWS*0.4)});
+      pts.push({x:Math.floor(COLS*0.1), y:Math.floor(ROWS*0.8)});
+      pts.push({x:Math.floor(COLS*0.6), y:Math.floor(ROWS*0.8)});
+      pts.push({x:Math.floor(COLS*0.6), y:Math.floor(ROWS*0.3)});
+      pts.push({x:COLS-1, y:Math.floor(ROWS*0.3)});
+      return pts;
+    }
+  ];
+  return expandPath(paths[phaseIdx]());
+}
+
+function expandPath(waypoints) {
+  // Interpolate between waypoints at cell level
+  let pts = [];
+  for(let i=0;i<waypoints.length-1;i++) {
+    const a = waypoints[i], b = waypoints[i+1];
+    const dx = Math.sign(b.x - a.x);
+    const dy = Math.sign(b.y - a.y);
+    let cx = a.x, cy = a.y;
+    while(cx !== b.x || cy !== b.y) {
+      pts.push({x: cx*CELL_SIZE + CELL_SIZE/2, y: cy*CELL_SIZE + CELL_SIZE/2, gx:cx, gy:cy});
+      cx += dx; cy += dy;
+    }
+  }
+  const last = waypoints[waypoints.length-1];
+  pts.push({x: last.x*CELL_SIZE + CELL_SIZE/2, y: last.y*CELL_SIZE + CELL_SIZE/2, gx:last.x, gy:last.y});
+  return pts;
+}
+
+function buildGrid() {
+  GRID = [];
+  for(let r=0;r<ROWS;r++) {
+    GRID.push(new Array(COLS).fill(0));
+  }
+  for(const p of PATH) {
+    if(p.gy>=0 && p.gy<ROWS && p.gx>=0 && p.gx<COLS)
+      GRID[p.gy][p.gx] = 1;
+  }
+}
+
+// --- GAME LOOP ---
+function gameLoop(timestamp) {
+  if(isPaused) { animId = requestAnimationFrame(gameLoop); return; }
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05) * gameSpeed;
+  lastTime = timestamp;
+
+  update(dt);
+  render();
+
+  animId = requestAnimationFrame(gameLoop);
+}
+
+function update(dt) {
+  if(!G) return;
+
+  // Hospital healing
+  if(G.hp < G.maxHp) {
+    const hospitals = G.towers.filter(t => t.type.healer);
+    if(hospitals.length > 0) {
+      G.hospitalHealTimer += dt;
+      if(G.hospitalHealTimer > 3) {
+        G.hp = Math.min(G.maxHp, G.hp + hospitals.length * 5);
+        G.hospitalHealTimer = 0;
+        spawnFloatText(canvas.width/2, canvas.height/2, '+' + (hospitals.length*5) + ' HP', '#2ecc71');
+      }
+    }
+  }
+
+  // Update enemies
+  for(let i = G.enemies.length-1; i>=0; i--) {
+    const e = G.enemies[i];
+    updateEnemy(e, dt);
+
+    if(e.reachedEnd) {
+      G.hp = Math.max(0, G.hp - e.dmg);
+      spawnFloatText(canvas.width/2, 60, '-' + e.dmg + ' HP', '#e74c3c');
+      G.enemies.splice(i, 1);
+      if(G.hp <= 0) { gameOver(); return; }
+      continue;
+    }
+    if(e.dead) {
+      G.kills++;
+      G.energy += Math.round(e.reward * (1 + G.educationBonus*0.1));
+      G.collectiveImmunity = Math.min(100, G.collectiveImmunity + 0.5);
+      G.immunity = Math.min(100, G.immunity + 0.3);
+      spawnFloatText(e.x, e.y, '+' + e.reward + '💊', '#f5c518');
+      spawnBurst(e.x, e.y, e.color);
+      G.enemies.splice(i, 1);
+    }
+  }
+
+  // Update towers
+  for(const t of G.towers) {
+    if(t.type.support || t.type.healer) continue;
+    t.cooldown = Math.max(0, t.cooldown - dt);
+    if(t.cooldown <= 0) {
+      // Find target
+      let target = findTarget(t);
+      if(target) {
+        shoot(t, target);
+        t.cooldown = 1 / t.type.fireRate;
+        t.shootAnim = 0.2;
+      }
+    }
+    t.shootAnim = Math.max(0, (t.shootAnim || 0) - dt * 3);
+  }
+
+  // Update projectiles
+  for(let i = G.projectiles.length-1; i>=0; i--) {
+    const p = G.projectiles[i];
+    updateProjectile(p, dt);
+    if(p.done) G.projectiles.splice(i, 1);
+  }
+
+  // Update particles
+  for(let i = G.particles.length-1; i>=0; i--) {
+    const p = G.particles[i];
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 80 * dt;
+    if(p.life <= 0) G.particles.splice(i, 1);
+  }
+
+  // Update float texts
+  for(let i = G.floatTexts.length-1; i>=0; i--) {
+    const f = G.floatTexts[i];
+    f.life -= dt;
+    f.y -= 40 * dt;
+    if(f.life <= 0) G.floatTexts.splice(i, 1);
+  }
+
+  // Wave complete?
+  if(G.waveActive && G.enemies.length === 0 && G.spawner && G.spawner.done) {
+    G.waveActive = false;
+    G.spawner = null;
+    document.getElementById('nextWaveBtn').disabled = false;
+    if(G.wave >= G.maxWaves) {
+      setTimeout(gameWin, 800);
+    } else {
+      showToast('✅ Onda completa! Prepare-se para a próxima.');
+    }
+  }
+
+  // Spawner
+  if(G.spawner && !G.spawner.done) {
+    G.spawner.timer -= dt;
+    if(G.spawner.timer <= 0) {
+      spawnEnemy();
+      G.spawner.count--;
+      G.spawner.timer = G.spawner.interval;
+      if(G.spawner.count <= 0) G.spawner.done = true;
+    }
+  }
+
+  updateHUD();
+}
+
+function findTarget(tower) {
+  let best = null, bestDist = Infinity;
+  for(const e of G.enemies) {
+    const dx = e.x - tower.x, dy = e.y - tower.y;
+    const d = Math.sqrt(dx*dx + dy*dy);
+    if(d <= tower.type.range) {
+      // Target furthest along path
+      if(!best || e.pathIdx > best.pathIdx || (e.pathIdx === best.pathIdx && e.pathT > best.pathT)) {
+        best = e;
+      }
+    }
+  }
+  return best;
+}
+
+function shoot(tower, enemy) {
+  const proj = {
+    x: tower.x, y: tower.y,
+    tx: enemy.x, ty: enemy.y,
+    target: enemy,
+    speed: 300,
+    color: tower.type.projColor,
+    size: tower.type.projSize,
+    damage: tower.type.damage * G.massVaccineBonus,
+    slow: tower.type.slow,
+    aoe: tower.type.aoe,
+    immuneGain: tower.type.immuneGain,
+    done: false
+  };
+  G.projectiles.push(proj);
+}
+
+function updateProjectile(p, dt) {
+  if(!p.target || p.target.dead || p.target.reachedEnd) { p.done = true; return; }
+  const dx = p.target.x - p.x, dy = p.target.y - p.y;
+  const d = Math.sqrt(dx*dx + dy*dy);
+  if(d < 8) {
+    // Hit
+    if(p.aoe > 0) {
+      for(const e of G.enemies) {
+        const ex = e.x - p.target.x, ey = e.y - p.target.y;
+        if(Math.sqrt(ex*ex+ey*ey) <= p.aoe) {
+          e.hp -= p.damage;
+          e.slowTimer = (e.slowTimer||0) + 1.5;
+          if(e.hp <= 0) e.dead = true;
+        }
+      }
+      spawnBurst(p.target.x, p.target.y, p.color);
+    } else {
+      p.target.hp -= p.damage;
+      if(p.slow > 0) p.target.slowTimer = (p.target.slowTimer||0) + 1.5;
+      if(p.target.hp <= 0) p.target.dead = true;
+    }
+    if(p.immuneGain > 0) {
+      G.immunity = Math.min(100, G.immunity + p.immuneGain);
+      G.collectiveImmunity = Math.min(100, G.collectiveImmunity + 1);
+    }
+    p.done = true;
+    return;
+  }
+  const speed = p.speed * dt;
+  p.x += (dx/d) * speed;
+  p.y += (dy/d) * speed;
+}
+
+function updateEnemy(e, dt) {
+  if(e.dead || e.reachedEnd) return;
+
+  // Slow effect
+  let speedMult = 1;
+  if(e.slowTimer > 0) { speedMult = 0.4; e.slowTimer -= dt; }
+  if(G.quarantineActive) speedMult *= 0.6;
+
+  // Move along path
+  const target = PATH[e.pathIdx];
+  if(!target) { e.reachedEnd = true; return; }
+  const dx = target.x - e.x, dy = target.y - e.y;
+  const d = Math.sqrt(dx*dx + dy*dy);
+  const spd = e.speed * speedMult * CELL_SIZE * dt;
+  if(d < spd) {
+    e.x = target.x; e.y = target.y;
+    e.pathIdx++;
+    if(e.pathIdx >= PATH.length) { e.reachedEnd = true; return; }
+    e.pathT = 0;
+  } else {
+    e.x += (dx/d) * spd;
+    e.y += (dy/d) * spd;
+    e.pathT = (e.pathT||0) + spd;
+  }
+
+  // Wobble animation
+  e.wobble = (e.wobble||0) + dt * 5;
+}
+
+function spawnEnemy() {
+  const phase = PHASES[currentPhaseIdx];
+  const waveRatio = G.wave / G.maxWaves;
+  const types = phase.enemyTypes;
+
+  // Pick type — later waves include harder types
+  let typeKey;
+  if(waveRatio < 0.4) typeKey = types[0];
+  else if(waveRatio < 0.7) typeKey = types[Math.min(1, types.length-1)];
+  else typeKey = types[types.length-1];
+
+  // Sometimes spawn harder
+  if(Math.random() < 0.2 && types.length > 1) {
+    typeKey = types[Math.floor(Math.random()*types.length)];
+  }
+
+  const tData = ENEMY_TYPES[typeKey];
+  const hpMult = 1 + waveRatio * 0.8 + G.wave * 0.1;
+  const spdMult = 1 + G.educationBonus * -0.05; // education reduces mutation
+
+  const e = {
+    ...tData,
+    id: Math.random(),
+    x: PATH[0].x, y: PATH[0].y,
+    hp: Math.round(tData.hp * hpMult * (G.massVaccineBonus < 1.5 ? 1 : 0.85)),
+    maxHp: Math.round(tData.hp * hpMult),
+    speed: tData.speed * (1 + G.hygieneBonus * -0.1),
+    pathIdx: 0, pathT: 0,
+    dead: false, reachedEnd: false,
+    wobble: 0, slowTimer: 0,
+    dmg: tData.dmg
+  };
+  G.enemies.push(e);
+}
+
+function startNextWave() {
+  if(G.waveActive) return;
+  if(G.wave >= G.maxWaves) return;
+  G.wave++;
+  G.waveActive = true;
+  document.getElementById('nextWaveBtn').disabled = true;
+  document.getElementById('waveDisplay').textContent = `Onda ${G.wave}/${G.maxWaves}`;
+
+  const phase = PHASES[currentPhaseIdx];
+  const count = Math.round((phase.baseEnemies + G.wave * 2) * (1 - G.hygieneBonus * 0.08));
+  const interval = Math.max(0.6, 1.5 - G.wave * 0.05) * (G.quarantineActive ? 1.8 : 1);
+
+  G.spawner = { count, interval, timer: 0.5, done: false };
+
+  // Show edu tip on certain waves
+  const tips = [
+    "🧬 Vacinas criam memória imunológica — seu corpo aprende a lutar!",
+    "🏥 Cada torre que você coloca representa um recurso de saúde pública.",
+    "🌡️ Higiene reduz a transmissão de patógenos em até 80%.",
+    "💉 Imunidade de rebanho protege quem não pode se vacinar.",
+    "🔬 A ciência nos deu vacinas que salvaram bilhões de vidas."
+  ];
+  if(G.wave % 2 === 0) showToast(tips[Math.floor(Math.random()*tips.length)]);
+}
+
+// --- RENDER ---
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawBackground();
+  drawPath();
+  drawGrid();
+  drawTowers();
+  drawProjectiles();
+  drawEnemies();
+  drawParticles();
+  drawFloatTexts();
+  drawPlacingPreview();
+}
+
+function drawBackground() {
+  const phase = PHASES[currentPhaseIdx];
+  const grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 0, canvas.width/2, canvas.height/2, canvas.width*0.8);
+  const bgColors = ['#1a0a0a','#0d0a1a','#0a0a1a','#050505'];
+  grad.addColorStop(0, bgColors[currentPhaseIdx]);
+  grad.addColorStop(1, '#060c1a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Decorative dots
+  ctx.fillStyle = 'rgba(255,255,255,0.02)';
+  for(let i=0;i<30;i++) {
+    const x = ((i*137) % canvas.width);
+    const y = ((i*251) % canvas.height);
+    ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI*2); ctx.fill();
+  }
+}
+
+function drawPath() {
+  if(PATH.length < 2) return;
+  ctx.save();
+  ctx.strokeStyle = PHASES[currentPhaseIdx].pathColor;
+  ctx.lineWidth = CELL_SIZE - 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.35;
+  ctx.beginPath();
+  ctx.moveTo(PATH[0].x, PATH[0].y);
+  for(let i=1;i<PATH.length;i++) ctx.lineTo(PATH[i].x, PATH[i].y);
+  ctx.stroke();
+
+  // Inner highlight
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.lineWidth = CELL_SIZE * 0.5;
+  ctx.beginPath();
+  ctx.moveTo(PATH[0].x, PATH[0].y);
+  for(let i=1;i<PATH.length;i++) ctx.lineTo(PATH[i].x, PATH[i].y);
+  ctx.stroke();
+  ctx.restore();
+
+  // Start & end markers
+  ctx.save();
+  ctx.font = '24px serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('🦠', PATH[0].x, PATH[0].y);
+  ctx.fillText('🎯', PATH[PATH.length-1].x, PATH[PATH.length-1].y);
+  ctx.restore();
+}
+
+function drawGrid() {
+  for(let r=0;r<ROWS;r++) {
+    for(let c=0;c<COLS;c++) {
+      if(GRID[r][c] === 0) {
+        const x = c * CELL_SIZE, y = r * CELL_SIZE;
+        ctx.strokeStyle = 'rgba(77,184,255,0.07)';
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(x+1, y+1, CELL_SIZE-2, CELL_SIZE-2);
+
+        // Hover highlight for placement
+        if(placingTower >= 0) {
+          const mc = Math.floor(mousePos.x / CELL_SIZE);
+          const mr = Math.floor(mousePos.y / CELL_SIZE);
+          if(mc === c && mr === r) {
+            const canPlace = GRID[r][c] === 0;
+            ctx.fillStyle = canPlace ? 'rgba(46,204,113,0.25)' : 'rgba(231,76,60,0.25)';
+            ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+            ctx.strokeStyle = canPlace ? '#2ecc71' : '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x+1, y+1, CELL_SIZE-2, CELL_SIZE-2);
+          }
+        }
+      }
+    }
+  }
+}
+
+function drawTowers() {
+  for(const t of G.towers) {
+    const x = t.x, y = t.y;
+    const r = CELL_SIZE/2 - 2;
+    const anim = t.shootAnim || 0;
+
+    // Glow
+    ctx.save();
+    ctx.shadowColor = t.type.color;
+    ctx.shadowBlur = 15 + anim * 20;
+    ctx.fillStyle = t.type.color + '33';
+    ctx.beginPath(); ctx.arc(x, y, r+4, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // Body
+    ctx.fillStyle = t.type.color + '88';
+    ctx.strokeStyle = t.type.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2);
+    ctx.fill(); ctx.stroke();
+
+    // Scale on shoot
+    const scale = 1 + anim * 0.2;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.font = `${Math.round(CELL_SIZE*0.45)}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t.type.icon, 0, 0);
+    ctx.restore();
+
+    // Range ring (if placing same tower)
+    if(placingTower === t.typeId) {
+      ctx.strokeStyle = t.type.color + '44';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(x, y, t.type.range, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+}
+
+function drawProjectiles() {
+  for(const p of G.projectiles) {
+    ctx.save();
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawEnemies() {
+  for(const e of G.enemies) {
+    if(e.dead || e.reachedEnd) continue;
+    const x = e.x, y = e.y;
+    const wobble = Math.sin(e.wobble) * 2;
+    const r = e.size / 2;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(x, y+r+2, r*0.8, r*0.3, 0, 0, Math.PI*2); ctx.fill();
+
+    // Body glow
+    ctx.save();
+    ctx.shadowColor = e.color;
+    ctx.shadowBlur = e.isBoss ? 30 : 10;
+    ctx.fillStyle = e.color + '44';
+    ctx.beginPath(); ctx.arc(x, y + wobble, r+3, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+
+    // Emoji
+    const scale = e.isBoss ? 1.3 : 1;
+    ctx.save();
+    ctx.translate(x, y + wobble);
+    ctx.scale(scale, scale);
+    ctx.font = `${e.size}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(e.icon, 0, 0);
+    ctx.restore();
+
+    // HP bar
+    const bw = e.size + 10, bh = 5;
+    const bx = x - bw/2, by = y - r - 10 + wobble;
+    ctx.fillStyle = 'rgba(0,0,0,0.7)';
+    ctx.fillRect(bx-1, by-1, bw+2, bh+2);
+    ctx.fillStyle = '#e74c3c';
+    ctx.fillRect(bx, by, bw, bh);
+    const ratio = Math.max(0, e.hp / e.maxHp);
+    ctx.fillStyle = ratio > 0.5 ? '#2ecc71' : ratio > 0.25 ? '#f39c12' : '#e74c3c';
+    ctx.fillRect(bx, by, bw * ratio, bh);
+
+    // Slow indicator
+    if(e.slowTimer > 0) {
+      ctx.fillStyle = 'rgba(100,180,255,0.4)';
+      ctx.beginPath(); ctx.arc(x, y+wobble, r+6, 0, Math.PI*2); ctx.fill();
+    }
+  }
+}
+
+function drawParticles() {
+  for(const p of G.particles) {
+    ctx.globalAlpha = p.life / p.maxLife;
+    ctx.fillStyle = p.color;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFloatTexts() {
+  for(const f of G.floatTexts) {
+    ctx.globalAlpha = f.life / f.maxLife;
+    ctx.font = `bold ${f.size}px 'Fredoka One', cursive`;
+    ctx.fillStyle = f.color;
+    ctx.textAlign = 'center';
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPlacingPreview() {
+  if(placingTower < 0) return;
+  const t = TOWER_TYPES[placingTower];
+  const c = Math.floor(mousePos.x / CELL_SIZE);
+  const r = Math.floor(mousePos.y / CELL_SIZE);
+  if(c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+  const x = c * CELL_SIZE + CELL_SIZE/2;
+  const y = r * CELL_SIZE + CELL_SIZE/2;
+
+  // Range
+  ctx.strokeStyle = t.color + '55';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath(); ctx.arc(x, y, t.range, 0, Math.PI*2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Preview icon
+  ctx.globalAlpha = 0.7;
+  ctx.font = `${CELL_SIZE*0.6}px serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(t.icon, x, y);
+  ctx.globalAlpha = 1;
+}
+
+// --- INPUT ---
+canvas.addEventListener('mousemove', e => {
+  const rect = canvas.getBoundingClientRect();
+  mousePos.x = e.clientX - rect.left;
+  mousePos.y = e.clientY - rect.top;
+});
+
+canvas.addEventListener('click', e => {
+  if(placingTower < 0) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const c = Math.floor(mx / CELL_SIZE);
+  const r = Math.floor(my / CELL_SIZE);
+
+  if(c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+  if(GRID[r][c] !== 0) { showToast('❌ Não pode colocar aqui!'); return; }
+
+  const t = TOWER_TYPES[placingTower];
+  if(G.energy < t.cost) { showToast('💊 Energia insuficiente!'); return; }
+
+  G.energy -= t.cost;
+  GRID[r][c] = 2;
+  G.towers.push({
+    x: c*CELL_SIZE + CELL_SIZE/2,
+    y: r*CELL_SIZE + CELL_SIZE/2,
+    type: t,
+    typeId: placingTower,
+    cooldown: 0,
+    shootAnim: 0
+  });
+  updateTowerButtons();
+  spawnBurst(c*CELL_SIZE + CELL_SIZE/2, r*CELL_SIZE + CELL_SIZE/2, t.color);
+  showToast(`✅ ${t.name} colocado!`);
+});
+
+canvas.addEventListener('contextmenu', e => { e.preventDefault(); deselectTower(); });
+
+// --- TOWER SELECTION ---
+function selectTower(idx) {
+  const t = TOWER_TYPES[idx];
+  if(G.energy < t.cost) { showToast('💊 Energia insuficiente para ' + t.name); return; }
+  placingTower = idx;
+  document.querySelectorAll('.tower-btn').forEach((el,i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('infoPanel').innerHTML = `<b style="color:${t.color}">${t.icon} ${t.name}</b><br>Custo: 💊${t.cost} | Dano: ${t.damage} | Alcance: ${t.range}`;
+}
+
+function deselectTower() {
+  placingTower = -1;
+  document.querySelectorAll('.tower-btn').forEach(el => el.classList.remove('selected'));
+  document.getElementById('infoPanel').textContent = 'Clique numa torre para selecionar, depois clique no mapa para colocar.';
+}
+
+function updateTowerButtons() {
+  TOWER_TYPES.forEach((t, i) => {
+    const el = document.getElementById('tbtn-' + i);
+    if(!el) return;
+    if(G.energy >= t.cost) {
+      el.classList.remove('unaffordable');
+      el.classList.add('affordable');
+    } else {
+      el.classList.remove('affordable');
+      el.classList.add('unaffordable');
+    }
+  });
+}
+
+// --- CAMPAIGNS ---
+function activateCampaign(idx) {
+  if(G.campaignUsed[idx]) return;
+  const costs = [150, 100, 120, 200];
+  const cost = costs[idx];
+  if(G.energy < cost) { showToast('💊 Energia insuficiente para campanha!'); return; }
+
+  G.energy -= cost;
+  G.campaignUsed[idx] = true;
+  document.getElementById('camp-' + idx).classList.add('used');
+
+  const msgs = [
+    '💉 Vacinação em Massa ativada! Torres de Vacina mais fortes. Imunidade +20%',
+    '🧼 Campanha de Higiene ativada! Inimigos surgem mais devagar e em menor número.',
+    '🚫 Quarentena ativada! Inimigos desacelerados por 2 ondas.',
+    '📚 Educação Pública ativada! Resistência global aumentada. Recompensas maiores.'
+  ];
+
+  switch(idx) {
+    case 0: G.massVaccineBonus = 1.6; G.immunity = Math.min(100, G.immunity + 20); G.collectiveImmunity = Math.min(100, G.collectiveImmunity + 15); break;
+    case 1: G.hygieneBonus = Math.min(3, G.hygieneBonus + 1); G.prevention = Math.min(100, G.prevention + 25); break;
+    case 2: G.quarantineActive = true; G.prevention = Math.min(100, G.prevention + 20); setTimeout(() => { G.quarantineActive = false; }, 60000); break;
+    case 3: G.educationBonus = Math.min(5, G.educationBonus + 2); G.prevention = Math.min(100, G.prevention + 30); break;
+  }
+
+  showToast(msgs[idx]);
+  spawnFloatText(canvas.width/2, canvas.height/3, '📢 CAMPANHA!', '#f5c518');
+}
+
+// --- EFFECTS ---
+function spawnBurst(x, y, color) {
+  for(let i=0;i<8;i++) {
+    const angle = (i/8) * Math.PI * 2;
+    const spd = 60 + Math.random()*80;
+    G.particles.push({
+      x, y,
+      vx: Math.cos(angle)*spd, vy: Math.sin(angle)*spd,
+      color, r: 3 + Math.random()*3,
+      life: 0.4 + Math.random()*0.3, maxLife: 0.7
+    });
+  }
+}
+
+function spawnFloatText(x, y, text, color) {
+  G.floatTexts.push({ x, y, text, color, size: 18, life: 1.2, maxLife: 1.2 });
+}
+
+// --- HUD ---
+function updateHUD() {
+  if(!G) return;
+  document.getElementById('hpVal').textContent = G.hp;
+  document.getElementById('energyVal').textContent = G.energy;
+  document.getElementById('killsVal').textContent = G.kills;
+  document.getElementById('immunityBar').style.width = G.immunity + '%';
+  document.getElementById('preventionBar').style.width = G.prevention + '%';
+  document.getElementById('collectiveBar').style.width = G.collectiveImmunity + '%';
+  document.getElementById('collectiveVal').textContent = Math.round(G.collectiveImmunity) + '%';
+  updateTowerButtons();
+}
+
+// --- SPEED ---
+function setSpeed(s) {
+  gameSpeed = s;
+  updateSpeedButtons(s);
+}
+function updateSpeedButtons(s) {
+  document.querySelectorAll('.speed-btn').forEach((el,i) => {
+    el.classList.toggle('active', (i+1) === s);
+  });
+}
+
+// --- PAUSE ---
+function pauseGame() { isPaused = true; document.getElementById('pauseModal').classList.add('active'); }
+function resumeGame() { isPaused = false; document.getElementById('pauseModal').classList.remove('active'); lastTime = 0; }
+
+// --- TOAST ---
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// --- GAME OVER / WIN ---
+function gameOver() {
+  cancelAnimationFrame(animId);
+  const phase = PHASES[currentPhaseIdx];
+  document.getElementById('loseText').textContent = `Os patógenos invadiram o ${phase.name}! Você resistiu ${G.wave} ondas e eliminou ${G.kills} inimigos.`;
+  document.getElementById('loseFact').textContent = phase.loseFact;
+  document.getElementById('loseModal').classList.add('active');
+}
+
+function gameWin() {
+  cancelAnimationFrame(animId);
+  const phase = PHASES[currentPhaseIdx];
+  document.getElementById('winText').textContent = `${phase.icon} ${phase.name} defendido! Você eliminou ${G.kills} patógenos e alcançou ${Math.round(G.collectiveImmunity)}% de imunidade coletiva!`;
+  document.getElementById('winFact').textContent = phase.eduFact;
+  document.getElementById('winModal').classList.add('active');
+}
+
+function nextPhase() {
+  document.getElementById('winModal').classList.remove('active');
+  const next = currentPhaseIdx + 1;
+  if(next < PHASES.length) {
+    startPhase(next);
+  } else {
+    showScreen('menuScreen');
+    showToast('🏆 Parabéns! Você completou todas as fases!');
+  }
+}
+
+function restartPhase() {
+  document.getElementById('loseModal').classList.remove('active');
+  startPhase(currentPhaseIdx);
+}
+
+function confirmMenu() {
+  if(confirm('Voltar ao menu? O progresso desta fase será perdido.')) {
+    cancelAnimationFrame(animId);
+    showScreen('phaseScreen');
+  }
+}
+
+// --- SCREEN MANAGEMENT ---
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startPhase(idx) {
+  showScreen('gameScreen');
+  setTimeout(() => initGame(idx), 50);
+}
+
+function showHowToPlay() {
+  document.getElementById('howModal').classList.add('active');
+}
+
+// --- MENU PARTICLES ---
+function createMenuParticles() {
+  const container = document.getElementById('menuParticles');
+  const colors = ['#4db8ff','#2ecc71','#f5c518','#9b59b6','#e74c3c'];
+  const icons = ['🦠','💉','🧬','🛡️','⚗️','🩹','🔬'];
+  for(let i=0;i<20;i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = 16 + Math.random()*24;
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      font-size: ${size}px;
+      animation-duration: ${5 + Math.random()*8}s;
+      animation-delay: ${Math.random()*8}s;
+    `;
+    p.textContent = icons[Math.floor(Math.random()*icons.length)];
+    p.style.background = 'none';
+    p.style.width = 'auto'; p.style.height = 'auto';
+    p.style.borderRadius = '0';
+    container.appendChild(p);
+  }
+}
+
+// Handle resize
+window.addEventListener('resize', () => {
+  if(document.getElementById('gameScreen').classList.contains('active') && G) {
+    initGame(currentPhaseIdx);
+  }
+});
+
+// Init menu
+createMenuParticles();
+</script>
+</body>
+</html>
